@@ -2604,7 +2604,7 @@ export async function switchyard(task, opts) {
         'dist/server/switchyard',
         targets.binaryName.replace('{os}', os).replace('{arch}', arch)
       ),
-      '.',
+      './bootstrap',
     ],
     {
       cwd: switchyardDir,

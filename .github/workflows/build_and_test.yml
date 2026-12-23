@@ -1212,7 +1212,7 @@ jobs:
       needsGo: 'yes'
       afterBuild: |
         # These tests run against a source build, not the published npm packages.
-        go build -C packages/next/src/server/switchyard -trimpath -o "$RUNNER_TEMP/switchyard" .
+        go build -C packages/next/src/server/switchyard -trimpath -o "$RUNNER_TEMP/switchyard" ./bootstrap
         export __NEXT_EXPERIMENTAL_SWITCHYARD_BINARY="$RUNNER_TEMP/switchyard"
         export __NEXT_EXPERIMENTAL_SWITCHYARD=1
 
