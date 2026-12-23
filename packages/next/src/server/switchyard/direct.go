@@ -16,6 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/vercel/next.js/packages/next/src/server/switchyard/httpserver"
 	"github.com/vercel/next.js/packages/next/src/server/switchyard/router"
 )
 
@@ -208,7 +209,7 @@ func (f *switchyard) serveDirect(w http.ResponseWriter, r *http.Request, s *dire
 	}
 	// The compressor sits between the attempt and the client, so the
 	// attempt's choices (which headers and when) apply before it.
-	compressDirect(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	httpserver.Compress(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		f.serveAttempt(w, r, s, up)
 	}))(w, r)
 }
@@ -296,7 +297,7 @@ func (f *switchyard) newDirectProxy(public *net.TCPAddr, upstreamIdle time.Durat
 			ExpectContinueTimeout: 1 * time.Second,
 		},
 		ModifyResponse: func(res *http.Response) error {
-			skipCompression(res)
+			httpserver.SkipCompression(res)
 			return nil
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
@@ -311,7 +312,7 @@ func (f *switchyard) newDirectProxy(public *net.TCPAddr, upstreamIdle time.Durat
 			// before Node's "gone" arrives, a window of milliseconds.
 			if isDialError(err) && !attempt.sent.Load() {
 				if attempt.state.compress {
-					keepNodesCompression(attempt.Header())
+					httpserver.KeepNodesCompression(attempt.Header())
 				}
 				f.node.ServeHTTP(attempt.ResponseWriter, attempt.request)
 				return
